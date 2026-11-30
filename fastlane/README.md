@@ -15,6 +15,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## Mac
 
+### mac licence_secret
+
+```sh
+[bundle exec] fastlane mac licence_secret
+```
+
+Lizenz-Schlüssel aus ../Fastlane_keys/licence_secret.txt in die (git-ignorierte) LicenceSecret.swift schreiben
+
 ### mac generate
 
 ```sh
