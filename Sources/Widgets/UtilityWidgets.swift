@@ -262,6 +262,8 @@ final class DeveloperUsageStore: ObservableObject {
     }
 
     @Published private(set) var values: [DeveloperUsageProvider: Value] = [:]
+    /// Tokens used today and this month, counted from the local Claude Code / Codex logs.
+    @Published private(set) var tokens: [DeveloperUsageProvider: LocalTokenUsage.Totals] = [:]
 
     private init() {}
 
@@ -272,6 +274,13 @@ final class DeveloperUsageStore: ObservableObject {
     func refresh() {
         Task { await refreshCodex() }
         Task { await refreshClaude() }
+        Task {
+            let counted = await Task.detached(priority: .utility) {
+                (claude: LocalTokenUsage.claude(), codex: LocalTokenUsage.codex())
+            }.value
+            tokens[.claude] = counted.claude
+            tokens[.codex] = counted.codex
+        }
         values[.cursor] = Value(
             primary: "Kontingent:",
             secondary: "Im Cursor-Dashboard öffnen"
@@ -456,6 +465,14 @@ struct DeveloperUsageWidget: View {
                                 .foregroundStyle(Theme.secondary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.55)
+                            if let totals = usage.tokens[provider] {
+                                Text("Heute \(LocalTokenUsage.short(totals.today)) · Monat \(LocalTokenUsage.short(totals.month))")
+                                    .font(.system(size: 6 * s, weight: .medium))
+                                    .foregroundStyle(Theme.fg)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.55)
+                                    .help("Tokens laut lokalen \(provider.title)-Protokollen auf diesem Mac (inkl. Cache)")
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -466,7 +483,7 @@ struct DeveloperUsageWidget: View {
                 }
             }
 
-            .frame(height: 52 * s)
+            .frame(height: 60 * s)
             if let openError {
                 Text(openError).font(.system(size: 8 * s)).foregroundStyle(.orange).lineLimit(2)
             }
@@ -511,6 +528,108 @@ private struct BottomHalfGauge: View {
                 .padding(.bottom, 2)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Counts tokens from the logs Claude Code (~/.claude/projects) and Codex (~/.codex/sessions)
+/// write on this Mac. Only files changed this month are read; nothing leaves the Mac.
+enum LocalTokenUsage {
+    struct Totals: Equatable {
+        var today = 0
+        var month = 0
+    }
+
+    static func claude() -> Totals? {
+        let root = URL(fileURLWithPath: NSHomeDirectory() + "/.claude/projects")
+        var totals = Totals()
+        var seen = Set<String>()
+        guard scan(root, into: &totals, parse: { line in
+            // Each answer is logged once per content block with the same usage – count it once.
+            guard line.contains("\"usage\""),
+                  let json = object(line),
+                  let message = json["message"] as? [String: Any],
+                  let usage = message["usage"] as? [String: Any],
+                  let stamp = json["timestamp"] as? String else { return nil }
+            let key = (message["id"] as? String ?? "") + "|" + (json["requestId"] as? String ?? "")
+            if key != "|" { guard seen.insert(key).inserted else { return nil } }
+            let count = ["input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"]
+                .reduce(0) { $0 + ((usage[$1] as? NSNumber)?.intValue ?? 0) }
+            return (stamp, count)
+        }) else { return nil }
+        return totals
+    }
+
+    static func codex() -> Totals? {
+        let root = URL(fileURLWithPath: NSHomeDirectory() + "/.codex/sessions")
+        var totals = Totals()
+        var lastTotal: [String: Int] = [:]
+        var file = ""
+        guard scan(root, into: &totals, onFile: { file = $0 }, parse: { line in
+            guard line.contains("\"token_count\""),
+                  let json = object(line),
+                  let payload = json["payload"] as? [String: Any],
+                  payload["type"] as? String == "token_count",
+                  let info = payload["info"] as? [String: Any],
+                  let last = info["last_token_usage"] as? [String: Any],
+                  let stamp = json["timestamp"] as? String else { return nil }
+            // The event can repeat; the running total only grows when new tokens were used.
+            if let total = (info["total_token_usage"] as? [String: Any])?["total_tokens"] as? NSNumber {
+                guard lastTotal[file] != total.intValue else { return nil }
+                lastTotal[file] = total.intValue
+            }
+            return (stamp, (last["total_tokens"] as? NSNumber)?.intValue ?? 0)
+        }) else { return nil }
+        return totals
+    }
+
+    /// 1234 → "1,2 Tsd.", 3_400_000 → "3,4 Mio."
+    static func short(_ value: Int) -> String {
+        let number = Double(value)
+        func format(_ v: Double, _ unit: String) -> String {
+            let text = v >= 100 ? String(format: "%.0f", v) : String(format: "%.1f", v)
+            return text.replacingOccurrences(of: ".", with: ",") + " " + unit
+        }
+        if number >= 1_000_000_000 { return format(number / 1_000_000_000, "Mrd.") }
+        if number >= 1_000_000 { return format(number / 1_000_000, "Mio.") }
+        if number >= 1_000 { return format(number / 1_000, "Tsd.") }
+        return "\(value)"
+    }
+
+    private static func object(_ line: Substring) -> [String: Any]? {
+        try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
+    }
+
+    /// Walks all .jsonl files under `root` changed this month and adds each parsed (timestamp, tokens)
+    /// to today / this month. Returns false when the folder does not exist (tool not installed).
+    private static func scan(_ root: URL, into totals: inout Totals, onFile: (String) -> Void = { _ in },
+                             parse: (Substring) -> (String, Int)?) -> Bool {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: root.path),
+              let walker = fm.enumerator(at: root, includingPropertiesForKeys: [.contentModificationDateKey],
+                                         options: [.skipsHiddenFiles]) else { return false }
+        let calendar = Calendar.current
+        let now = Date()
+        guard let monthStart = calendar.dateInterval(of: .month, for: now)?.start else { return false }
+        let dayStart = calendar.startOfDay(for: now)
+        let isoFractional = ISO8601DateFormatter()
+        isoFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let iso = ISO8601DateFormatter()
+
+        for case let url as URL in walker where url.pathExtension == "jsonl" {
+            let changed = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            guard let changed, changed >= monthStart,
+                  let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+                  let text = String(data: data, encoding: .utf8) else { continue }
+            onFile(url.path)
+            for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+                guard let (stamp, count) = parse(line), count > 0,
+                      let date = isoFractional.date(from: stamp) ?? iso.date(from: stamp),
+                      date >= monthStart else { continue }
+                totals.month += count
+                if date >= dayStart { totals.today += count }
+            }
+        }
+        return true
     }
 }
 

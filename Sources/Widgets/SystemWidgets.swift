@@ -855,6 +855,31 @@ struct PanoramasHoverList: View {
     let count: Int
     @ObservedObject private var library = PhotoLibrary.shared
     @State private var status: String?
+    @AppStorage("panoramaHoverMode") private var mode = "images"
+    @State private var customColor = Color(red: 0.12, green: 0.16, blue: 0.22)
+
+    private static let presetColors: [(name: String, color: NSColor)] = [
+        ("Schwarz", NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)),
+        ("Graphit", NSColor(srgbRed: 0.20, green: 0.21, blue: 0.23, alpha: 1)),
+        ("Grau", NSColor(srgbRed: 0.47, green: 0.48, blue: 0.50, alpha: 1)),
+        ("Silber", NSColor(srgbRed: 0.78, green: 0.79, blue: 0.80, alpha: 1)),
+        ("Weiss", NSColor(srgbRed: 0.96, green: 0.96, blue: 0.96, alpha: 1)),
+        ("Nachtblau", NSColor(srgbRed: 0.07, green: 0.12, blue: 0.26, alpha: 1)),
+        ("Blau", NSColor(srgbRed: 0.10, green: 0.38, blue: 0.78, alpha: 1)),
+        ("Himmel", NSColor(srgbRed: 0.45, green: 0.70, blue: 0.92, alpha: 1)),
+        ("Petrol", NSColor(srgbRed: 0.05, green: 0.36, blue: 0.40, alpha: 1)),
+        ("Grün", NSColor(srgbRed: 0.18, green: 0.48, blue: 0.27, alpha: 1)),
+        ("Salbei", NSColor(srgbRed: 0.58, green: 0.68, blue: 0.56, alpha: 1)),
+        ("Gelb", NSColor(srgbRed: 0.95, green: 0.78, blue: 0.24, alpha: 1)),
+        ("Orange", NSColor(srgbRed: 0.93, green: 0.49, blue: 0.16, alpha: 1)),
+        ("Rot", NSColor(srgbRed: 0.75, green: 0.16, blue: 0.18, alpha: 1)),
+        ("Bordeaux", NSColor(srgbRed: 0.40, green: 0.08, blue: 0.16, alpha: 1)),
+        ("Rosa", NSColor(srgbRed: 0.93, green: 0.62, blue: 0.70, alpha: 1)),
+        ("Violett", NSColor(srgbRed: 0.42, green: 0.25, blue: 0.62, alpha: 1)),
+        ("Lavendel", NSColor(srgbRed: 0.72, green: 0.66, blue: 0.88, alpha: 1)),
+        ("Braun", NSColor(srgbRed: 0.42, green: 0.29, blue: 0.20, alpha: 1)),
+        ("Sand", NSColor(srgbRed: 0.84, green: 0.76, blue: 0.62, alpha: 1)),
+    ]
 
     private var slides: [PanoramaSlide] {
         let limit = min(max(count, 1), 50)
@@ -895,7 +920,17 @@ struct PanoramasHoverList: View {
             }
             .padding(.horizontal, 12)
 
-            if slides.isEmpty {
+            Picker("", selection: $mode) {
+                Text("Bilder").tag("images")
+                Text("Farbe").tag("color")
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 12)
+
+            if mode == "color" {
+                colorChooser
+            } else if slides.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     if library.authorization == .denied || library.authorization == .restricted {
                         Button("Fotos-Zugriff erlauben") {
@@ -943,6 +978,47 @@ struct PanoramasHoverList: View {
             }
         }
         .onAppear { library.refresh() }
+    }
+
+    private var colorChooser: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 34), spacing: 8)], spacing: 8) {
+                ForEach(Self.presetColors, id: \.name) { preset in
+                    Button {
+                        applyColor(preset.color)
+                    } label: {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color(nsColor: preset.color))
+                            .frame(height: 34)
+                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .strokeBorder(.white.opacity(0.25), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .help("\(preset.name) als Hintergrund für alle Monitore verwenden")
+                }
+            }
+            HStack(spacing: 8) {
+                ColorPicker("Eigene Farbe", selection: $customColor, supportsOpacity: false)
+                Spacer()
+                Button("Übernehmen") {
+                    applyColor(NSColor(customColor))
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+
+    private func applyColor(_ color: NSColor) {
+        let solid = color.usingColorSpace(.sRGB) ?? color
+        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { rect in
+            solid.setFill()
+            rect.fill()
+            return true
+        }
+        apply(image)
+        if status?.hasPrefix("Einige") != true {
+            status = "Hintergrundfarbe wurde gesetzt."
+        }
     }
 
     @ViewBuilder
