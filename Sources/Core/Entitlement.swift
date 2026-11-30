@@ -159,12 +159,11 @@ final class Entitlements: ObservableObject {
 /// Short, offline-verifiable license codes. A code is 1 byte tier + 2 bytes serial + 4 bytes HMAC tag,
 /// Crockford-base32 encoded and grouped. Generate with `--make-codes base|premium <n>`.
 enum Activation {
-    /// Shared secret – also used by the code generator built into this app.
-    private static let secret = SymmetricKey(data: Data("CrohniqDock.Addon.v1.$7hK29pLmQ".utf8))
+    /// Shared secret – also used by the code generator built into this app. It lives outside the
+    /// (public) repository in ../Fastlane_keys/licence_secret.txt and is compiled in from the
+    /// git-ignored LicenceSecret.swift (written by `fastlane mac licence_secret`).
+    private static let secret = SymmetricKey(data: Data(LicenceSecret.value.utf8))
     private static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ") // Crockford base32
-
-    /// A master premium code for support/development (not sold).
-    static let master = "CROHNIQ_DOCK_PREM"
 
     static func make(tier: LicenseTier, serial: UInt16) -> String {
         var payload = Data([UInt8(tier.rawValue), UInt8(serial >> 8), UInt8(serial & 0xFF)])
@@ -175,7 +174,6 @@ enum Activation {
     /// The tier a code grants, or nil if it is not a valid code.
     static func tier(of raw: String) -> LicenseTier? {
         let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        if normalized == master { return .premium }
         guard let data = decode(normalized), data.count == 7 else { return nil }
         let head = data.prefix(3)
         guard tag(for: head) == data.suffix(4) else { return nil }

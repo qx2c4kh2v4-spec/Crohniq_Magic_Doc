@@ -6,9 +6,9 @@ import SwiftUI
 enum AddonUnlock {
     /// Download / giveaway page (GitHub Releases of the giveaway repo).
     static let downloadURL = URL(string: "https://github.com/qx2c4kh2v4-spec/Crohniq_Dock_GifAway/releases/latest")!
-    /// Where the licences are sold (set once the shop is live).
-    static let buyBaseURL = URL(string: "https://dock.crohniq.ch/#kaufen")!
-    static let buyPremiumURL = URL(string: "https://dock.crohniq.ch/#kaufen")!
+    /// Where the licences are sold (Paddle checkout on the Crohniq Dock page).
+    static let buyBaseURL = URL(string: "https://crohniq.ch/app.php?id=dock#kaufen")!
+    static let buyPremiumURL = URL(string: "https://crohniq.ch/app.php?id=dock#kaufen")!
     static let basePrice = "2,99 €"
     static let premiumPrice = "9,99 €"
     private static var window: NSWindow?

@@ -81,8 +81,19 @@ def marketing_version
 end
 
 platform :mac do
+  desc "Lizenz-Schlüssel aus ../Fastlane_keys/licence_secret.txt in die (git-ignorierte) LicenceSecret.swift schreiben"
+  lane :licence_secret do
+    key = File.expand_path("../Fastlane_keys/licence_secret.txt", ROOT)
+    UI.user_error!("#{key} fehlt – Lizenz-Schlüssel ablegen (openssl rand -base64 32)") unless File.exist?(key)
+    secret = File.read(key).strip
+    File.write(File.join(ROOT, "Sources", "Core", "LicenceSecret.swift"),
+               "// Generiert – NICHT committen. Quelle: ../Fastlane_keys/licence_secret.txt\n" \
+               "enum LicenceSecret {\n    static let value = #{secret.inspect}\n}\n")
+  end
+
   desc "Xcode-Projekt aus project.yml erzeugen"
   lane :generate do
+    licence_secret
     Dir.chdir(ROOT) { sh("xcodegen", "generate", "--spec", PROJECT_YML) }
   end
 

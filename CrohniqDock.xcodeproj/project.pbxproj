@@ -29,6 +29,7 @@
 		7C6FD345A2A694CE3A67F4E9 /* WhatsAppChats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A978C5202EE0642DA2FA6033 /* WhatsAppChats.swift */; };
 		7D5BA7851386C20FE512AD6B /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D31AEADF7C4B9B2BD46D23 /* UnlockView.swift */; };
 		8187D90A6D495AA1CEF23EFE /* WeatherRadar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C35C8063FA42BC4822F3AAD /* WeatherRadar.swift */; };
+		886A518BB8BA861BD1BABC16 /* LicenceSecret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56266214C0FD6EAED59DB368 /* LicenceSecret.swift */; };
 		908F1AB7D3BB410BD0F681BF /* HoverUnroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B08E70115B4613534F46521 /* HoverUnroll.swift */; };
 		9C29501B5809C478CF64FC3E /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BFBC845FC638B78B0DC11C0 /* Services.swift */; };
 		AA48A04C45C2F7E6D498E547 /* ProductivityWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D561D557DA3EA7AE852261 /* ProductivityWidgets.swift */; };
@@ -65,6 +66,7 @@
 		45CE8E11D71391F582AA3351 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		46F7BE7E3BA5E8FCD7C2D264 /* DockMenuReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockMenuReader.swift; sourceTree = "<group>"; };
 		4D81D1BE6592FCA4BFCA95C5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		56266214C0FD6EAED59DB368 /* LicenceSecret.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenceSecret.swift; sourceTree = "<group>"; };
 		5C35C8063FA42BC4822F3AAD /* WeatherRadar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherRadar.swift; sourceTree = "<group>"; };
 		5DD55663150173AB09BDECAE /* SignalChats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalChats.swift; sourceTree = "<group>"; };
 		62522C331928E81EB498650C /* LauncherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherWidget.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				F9D1F231FAED3EB7583A5582 /* Gallery.swift */,
 				EA108D3373AFF7EC19AE4BE3 /* HelpSetupView.swift */,
 				2B08E70115B4613534F46521 /* HoverUnroll.swift */,
+				56266214C0FD6EAED59DB368 /* LicenceSecret.swift */,
 				8A6240DE39C96220752AB753 /* Model.swift */,
 				1A5759790375A84CCFE608B8 /* PermissionsView.swift */,
 				3E379C9535CA5E4C5531114F /* PromoBubble.swift */,
@@ -268,6 +271,7 @@
 				1B042781338B4C89348FBD70 /* HoverLists.swift in Sources */,
 				908F1AB7D3BB410BD0F681BF /* HoverUnroll.swift in Sources */,
 				B730ACB20AB4D5EF92EAE023 /* LauncherWidget.swift in Sources */,
+				886A518BB8BA861BD1BABC16 /* LicenceSecret.swift in Sources */,
 				C188C4831844B78B3F969EEA /* Model.swift in Sources */,
 				D3B473FD47DA8B96514C9108 /* NexusWidget.swift in Sources */,
 				73CD3AEFAD1BBE0897E0A39D /* PermissionsView.swift in Sources */,

@@ -6,3 +6,4 @@ DerivedData/
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/test_output/
+Sources/Core/LicenceSecret.swift
