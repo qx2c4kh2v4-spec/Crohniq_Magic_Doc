@@ -341,6 +341,10 @@ final class ScreenRecordingController: ObservableObject {
 
     func start() {
         guard !isStarting, !isRecording, !isStopping else { return }
+        guard CGPreflightScreenCaptureAccess() else {
+            HintBubble.shared.screenRecordingMissing()
+            return
+        }
         isStarting = true
         error = nil
 

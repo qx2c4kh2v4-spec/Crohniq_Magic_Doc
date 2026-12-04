@@ -52,6 +52,8 @@ final class ScreenshotCapture: ObservableObject {
     @Published private(set) var countdown: Int?
     /// Captures of this app, newest first.
     @Published private(set) var recent: [URL] = []
+    /// Set when macOS refused the capture because the screen-recording permission is missing.
+    @Published private(set) var needsPermission = false
 
     static let folder: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -66,6 +68,13 @@ final class ScreenshotCapture: ObservableObject {
 
     func start(_ mode: Mode) {
         guard countdown == nil else { cancel(); return }
+        // Without the screen-recording permission macOS silently produces no image.
+        guard CGPreflightScreenCaptureAccess() else {
+            needsPermission = true
+            HintBubble.shared.screenRecordingMissing()
+            return
+        }
+        needsPermission = false
         let seconds = max(0, min(delay, 10))
         countdownTask = Task { [weak self] in
             guard let self else { return }
@@ -136,6 +145,13 @@ struct ScreenshotHoverList: View {
                 if let left = capture.countdown {
                     Button("Abbrechen (\(left) s)") { capture.cancel() }.controlSize(.small)
                 }
+            }
+            if capture.needsPermission || !CGPreflightScreenCaptureAccess() {
+                Button { HintBubble.shared.screenRecordingMissing() } label: {
+                    Label("Freigabe „Bildschirmaufnahme“ fehlt", systemImage: "exclamationmark.circle.fill")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.plain).foregroundStyle(.orange)
             }
             HStack(spacing: 8) {
                 ForEach(ScreenshotCapture.Mode.allCases) { mode in
