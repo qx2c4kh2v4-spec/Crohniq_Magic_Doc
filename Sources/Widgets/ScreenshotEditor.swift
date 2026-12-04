@@ -238,12 +238,17 @@ enum ScreenshotEditorWindow {
               let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
         let model = ScreenshotEditorModel(image: cg, sourceURL: url)
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: min(screen.width * 0.8, 1300), height: min(screen.height * 0.85, 900)),
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: max(860, min(screen.width * 0.8, 1300)), height: max(560, min(screen.height * 0.85, 900))),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable],
                          backing: .buffered, defer: false)
         w.title = "Bildschirmfoto bearbeiten"
         w.isReleasedWhenClosed = false
-        w.contentView = NSHostingView(rootView: ScreenshotEditorView(model: model) { [weak w] in w?.close() })
+        let size = w.contentRect(forFrameRect: w.frame).size
+        let host = NSHostingView(rootView: ScreenshotEditorView(model: model) { [weak w] in w?.close() })
+        // Keep the window at the chosen size instead of shrinking it to the view's ideal size.
+        host.sizingOptions = [.minSize]
+        w.contentView = host
+        w.setContentSize(size)
         w.center()
         windows.append(w)
         NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { note in
@@ -309,8 +314,8 @@ final class ScreenshotEditorModel: ObservableObject {
         .systemPurple, .systemTeal, .black, .white,
     ]
 
-    let image: CGImage
-    let pixelated: CGImage
+    private(set) var image: CGImage
+    private(set) var pixelated: CGImage
     let sourceURL: URL
     @Published var marks: [EditorMark] = []
     @Published var crop: CGRect?
@@ -329,10 +334,28 @@ final class ScreenshotEditorModel: ObservableObject {
     init(image: CGImage, sourceURL: URL) {
         self.image = image
         self.sourceURL = sourceURL
+        pixelated = Self.makePixelated(image)
+    }
+
+    private static func makePixelated(_ image: CGImage) -> CGImage {
         let ci = CIImage(cgImage: image)
         let block = max(8, CGFloat(min(image.width, image.height)) / 90)
         let pix = ci.clampedToExtent().applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: block]).cropped(to: ci.extent)
-        pixelated = CIContext().createCGImage(pix, from: ci.extent) ?? image
+        return CIContext().createCGImage(pix, from: ci.extent) ?? image
+    }
+
+    private var imageHistory: [(CGImage, [EditorMark])] = []
+
+    /// Cuts the picture to the crop frame right away; the marks so far are burnt in.
+    func applyCrop() {
+        guard crop != nil, let out = render() else { return }
+        imageHistory.append((image, marks))
+        undoStack.removeAll()
+        image = out
+        pixelated = Self.makePixelated(out)
+        marks = []
+        crop = nil
+        objectWillChange.send()
     }
 
     private func snapshot() { undoStack.append((marks, crop)) }
@@ -346,12 +369,22 @@ final class ScreenshotEditorModel: ObservableObject {
     }
 
     func undo() {
-        guard let last = undoStack.popLast() else { return }
+        guard let last = undoStack.popLast() else {
+            // Step back over an applied crop.
+            if let previous = imageHistory.popLast() {
+                image = previous.0
+                pixelated = Self.makePixelated(previous.0)
+                marks = previous.1
+                crop = nil
+                objectWillChange.send()
+            }
+            return
+        }
         marks = last.0
         crop = last.1
     }
 
-    var canUndo: Bool { !undoStack.isEmpty }
+    var canUndo: Bool { !undoStack.isEmpty || !imageHistory.isEmpty }
 
     var nextCounter: Int {
         var highest = 0
@@ -519,56 +552,67 @@ struct ScreenshotEditorView: View {
                 Text(status).font(.callout).padding(6).frame(maxWidth: .infinity).background(.bar)
             }
         }
-        .frame(minWidth: 760, minHeight: 480)
+        .frame(minWidth: 820, minHeight: 520)
     }
 
     // MARK: Toolbar
 
     private var toolbar: some View {
-        HStack(spacing: 10) {
-            Button { model.save() } label: { Image(systemName: "square.and.arrow.down") }
-                .help("Speichern … (⌘S)").keyboardShortcut("s")
-            Button { model.copyToClipboard() } label: { Image(systemName: "doc.on.clipboard") }
-                .help("Bearbeitete Version in die Zwischenablage (⇧⌘C)").keyboardShortcut("c", modifiers: [.command, .shift])
-            Button { model.undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                .help("Rückgängig (⌘Z)").keyboardShortcut("z").disabled(!model.canUndo)
-            Divider().frame(height: 22)
-            ForEach(EditorTool.allCases) { tool in
-                Button { model.tool = tool } label: {
-                    Image(systemName: tool.symbol)
-                        .frame(width: 26, height: 22)
-                        .background(RoundedRectangle(cornerRadius: 5).fill(model.tool == tool ? Color.accentColor.opacity(0.35) : .clear))
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Button { model.save() } label: { Label("Speichern", systemImage: "square.and.arrow.down") }
+                    .help("Speichern … (⌘S)").keyboardShortcut("s")
+                Button { model.copyToClipboard() } label: { Label("In Zwischenablage", systemImage: "doc.on.clipboard") }
+                    .help("Bearbeitete Version in die Zwischenablage (⇧⌘C)").keyboardShortcut("c", modifiers: [.command, .shift])
+                Button { model.undo() } label: { Label("Rückgängig", systemImage: "arrow.uturn.backward") }
+                    .help("Rückgängig (⌘Z)").keyboardShortcut("z").disabled(!model.canUndo)
+                if model.crop != nil {
+                    Button { model.applyCrop() } label: { Label("Zuschneiden", systemImage: "crop") }
+                        .buttonStyle(.borderedProminent)
+                        .help("Bild auf den Rahmen zuschneiden (↩)").keyboardShortcut(.return, modifiers: [])
                 }
-                .buttonStyle(.plain)
-                .help(tool.title)
+                Spacer()
+                Button { model.zoom = max(0.1, (model.zoom ?? 0.5) / 1.25) } label: { Image(systemName: "minus.magnifyingglass") }
+                    .help("Verkleinern").keyboardShortcut("-")
+                Button { model.zoom = min(8, (model.zoom ?? 0.5) * 1.25) } label: { Image(systemName: "plus.magnifyingglass") }
+                    .help("Vergrössern").keyboardShortcut("+")
+                Button { model.zoom = nil } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
+                    .help("Ins Fenster einpassen").keyboardShortcut("0")
+                Button { model.zoom = 1 / model.backing } label: { Text("1:1").font(.caption.weight(.semibold)) }
+                    .help("Originalgrösse")
+                Button("Fertig") { model.copyToClipboard(); close() }
+                    .help("Bearbeitete Version in die Zwischenablage und schliessen (⌘↩)")
+                    .keyboardShortcut(.return, modifiers: .command)
             }
-            Divider().frame(height: 22)
-            ForEach(Array(ScreenshotEditorModel.palette.enumerated()), id: \.offset) { _, c in
-                Button { model.color = c } label: {
-                    Circle().fill(Color(nsColor: c)).frame(width: 14, height: 14)
-                        .overlay(Circle().strokeBorder(model.color == c ? Color.accentColor : .gray.opacity(0.5), lineWidth: model.color == c ? 2.5 : 0.75))
-                        .padding(2)
+            HStack(spacing: 8) {
+                ForEach(EditorTool.allCases) { tool in
+                    Button { model.tool = tool } label: {
+                        Image(systemName: tool.symbol)
+                            .frame(width: 26, height: 22)
+                            .background(RoundedRectangle(cornerRadius: 5).fill(model.tool == tool ? Color.accentColor.opacity(0.35) : .clear))
+                    }
+                    .buttonStyle(.plain)
+                    .help(tool.title)
                 }
-                .buttonStyle(.plain)
+                Divider().frame(height: 20)
+                ForEach(Array(ScreenshotEditorModel.palette.enumerated()), id: \.offset) { _, c in
+                    Button { model.color = c } label: {
+                        Circle().fill(Color(nsColor: c)).frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(model.color == c ? Color.accentColor : .gray.opacity(0.5), lineWidth: model.color == c ? 2.5 : 0.75))
+                            .padding(2)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Picker("", selection: $model.lineWidth) {
+                    Text("Dünn").tag(CGFloat(2))
+                    Text("Mittel").tag(CGFloat(4))
+                    Text("Dick").tag(CGFloat(8))
+                }
+                .labelsHidden().frame(width: 80).help("Strichstärke")
+                Spacer()
+                Text(model.tool == .crop ? "Rahmen aufziehen, dann „Zuschneiden“" : model.tool.title)
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Picker("", selection: $model.lineWidth) {
-                Text("Dünn").tag(CGFloat(2))
-                Text("Mittel").tag(CGFloat(4))
-                Text("Dick").tag(CGFloat(8))
-            }
-            .labelsHidden().frame(width: 80).help("Strichstärke")
-            Spacer()
-            Button { model.zoom = max(0.1, (model.zoom ?? 0.5) / 1.25) } label: { Image(systemName: "minus.magnifyingglass") }
-                .help("Verkleinern").keyboardShortcut("-")
-            Button { model.zoom = min(8, (model.zoom ?? 0.5) * 1.25) } label: { Image(systemName: "plus.magnifyingglass") }
-                .help("Vergrössern").keyboardShortcut("+")
-            Button { model.zoom = nil } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
-                .help("Ins Fenster einpassen").keyboardShortcut("0")
-            Button { model.zoom = 1 / model.backing } label: { Text("1:1").font(.caption.weight(.semibold)) }
-                .help("Originalgrösse")
-            Button("Fertig") { model.copyToClipboard(); close() }
-                .help("Bearbeitete Version in die Zwischenablage und schliessen")
-                .keyboardShortcut(.return, modifiers: .command)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
     }
