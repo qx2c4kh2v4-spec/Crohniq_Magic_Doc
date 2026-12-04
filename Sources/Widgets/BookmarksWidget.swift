@@ -1,4 +1,7 @@
 import SwiftUI
+#if FULL_EDITION
+import CrohniqModules
+#endif
 
 // MARK: - Safari bookmarks
 
@@ -12,6 +15,14 @@ struct BookmarkNode: Identifiable, Hashable {
     var allLeaves: [BookmarkNode] { isFolder ? children.flatMap(\.allLeaves) : [self] }
 }
 
+#if FULL_EDITION
+extension BookmarkNode {
+    init(_ bookmark: ModuleBookmark) {
+        self.init(title: bookmark.title, url: bookmark.url, children: bookmark.children.map(BookmarkNode.init))
+    }
+}
+#endif
+
 final class SafariBookmarks: ObservableObject {
     static let shared = SafariBookmarks()
 
@@ -21,9 +32,6 @@ final class SafariBookmarks: ObservableObject {
     @Published private(set) var accessDenied = false
     @Published private(set) var favicons: [String: NSImage] = [:]
 
-    #if FULL_EDITION
-    private let path = NSHomeDirectory() + "/Library/Safari/Bookmarks.plist"
-    #endif
     private var lastModified: Date?
     private var timer: Timer?
     private var loadingIcons = Set<String>()
@@ -36,49 +44,18 @@ final class SafariBookmarks: ObservableObject {
 
     func reload() {
         #if FULL_EDITION
-        let mod = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date
+        let mod = SafariBookmarksReader.modificationDate
         if mod != nil, mod == lastModified, !accessDenied { return }
-        guard let data = FileManager.default.contents(atPath: path),
-              let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+        guard let bookmarks = SafariBookmarksReader.read() else {
             accessDenied = true
             return
         }
         accessDenied = false
         lastModified = mod
-        var bar: [BookmarkNode] = [], folders: [BookmarkNode] = [], reading: [BookmarkNode] = []
-        for child in root["Children"] as? [[String: Any]] ?? [] {
-            let title = child["Title"] as? String ?? ""
-            switch title {
-            case "BookmarksBar": bar = Self.parseChildren(child)
-            case "com.apple.ReadingList": reading = Self.parseChildren(child)
-            case "BookmarksMenu":
-                folders += Self.parseChildren(child)
-            default:
-                if let node = Self.parse(child) { folders.append(node) }
-            }
-        }
-        self.bar = bar
-        self.folders = folders
-        self.readingList = reading
+        bar = bookmarks.bar.map(BookmarkNode.init)
+        folders = bookmarks.folders.map(BookmarkNode.init)
+        readingList = bookmarks.readingList.map(BookmarkNode.init)
         #endif
-    }
-
-    private static func parseChildren(_ dict: [String: Any]) -> [BookmarkNode] {
-        (dict["Children"] as? [[String: Any]] ?? []).compactMap(parse)
-    }
-
-    private static func parse(_ dict: [String: Any]) -> BookmarkNode? {
-        switch dict["WebBookmarkType"] as? String {
-        case "WebBookmarkTypeLeaf":
-            guard let s = dict["URLString"] as? String, let url = URL(string: s) else { return nil }
-            let title = (dict["URIDictionary"] as? [String: Any])?["title"] as? String ?? url.host ?? s
-            return BookmarkNode(title: title, url: url, children: [])
-        case "WebBookmarkTypeList":
-            let title = dict["Title"] as? String ?? "Ordner"
-            return BookmarkNode(title: title, url: nil, children: parseChildren(dict))
-        default:
-            return nil
-        }
     }
 
     func favicon(for url: URL) -> NSImage? {

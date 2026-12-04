@@ -32,6 +32,7 @@ ROOT        = File.expand_path("..", __dir__)
 PROJECT_YML = File.join(ROOT, "project.yml")
 PROJECT     = File.join(ROOT, "CrohniqDock.xcodeproj")
 SCHEME      = "CrohniqDock"
+FULL_SCHEME = "CrohniqDock Full"
 APP_NAME    = "Crohniq Dock"
 OUTPUT_DIR  = File.join(ROOT, "build", "release")
 DERIVED     = File.join(ROOT, "build", "DerivedData")
@@ -162,8 +163,9 @@ platform :mac do
   desc "Release mit Developer-ID-Signatur nach build/developer-id exportieren"
   lane :developer_id do |options|
     generate
-    # Die Website-/GitHub-Ausgabe enthält die Zusatzmodule (siehe Sources/Core/Edition.swift).
-    conditions = options[:full] == false ? "" : "SWIFT_ACTIVE_COMPILATION_CONDITIONS=FULL_EDITION "
+    # Die Website-/GitHub-Ausgabe ist das Target „CrohniqDock Full“ mit dem Paket CrohniqModules
+    # (siehe Sources/Core/Edition.swift); full:false baut stattdessen die Store-Ausgabe.
+    scheme = options[:full] == false ? SCHEME : FULL_SCHEME
     # Direkt mit xcodebuild: build_mac_app exportiert macOS-Apps sonst mit der Development-Signatur.
     archive_path = File.join(ROOT, "build", "#{SCHEME}-DeveloperID.xcarchive")
     export_options = File.join(ROOT, "build", "ExportOptions-DeveloperID.plist")
@@ -177,9 +179,9 @@ platform :mac do
       </dict></plist>
     PLIST
     sh("rm", "-rf", archive_path, DEVID_DIR)
-    sh("set -o pipefail && xcodebuild -project #{PROJECT.shellescape} -scheme #{SCHEME} -configuration Release " \
+    sh("set -o pipefail && xcodebuild -project #{PROJECT.shellescape} -scheme #{scheme.shellescape} -configuration Release " \
        "-destination generic/platform=macOS -derivedDataPath #{DERIVED.shellescape} " \
-       "-archivePath #{archive_path.shellescape} -allowProvisioningUpdates #{conditions}clean archive | xcpretty")
+       "-archivePath #{archive_path.shellescape} -allowProvisioningUpdates clean archive | xcpretty")
     sh("xcodebuild", "-exportArchive", "-archivePath", archive_path, "-exportOptionsPlist", export_options,
        "-exportPath", DEVID_DIR, "-allowProvisioningUpdates")
 

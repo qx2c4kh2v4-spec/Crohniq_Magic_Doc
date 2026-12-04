@@ -14,8 +14,12 @@ settings:
     DEAD_CODE_STRIPPING: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
-targets:
-  CrohniqDock:
+packages:
+  # Zusatzmodule der vollen Ausgabe (WhatsApp, Signal, Safari-/Firefox-Verlauf, Safari-Lesezeichen).
+  CrohniqModules:
+    path: ../CrohniqModules
+targetTemplates:
+  DockApp:
     type: application
     platform: macOS
     sources:
@@ -60,3 +64,15 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
         REGISTER_APP_GROUPS: YES
+targets:
+  # App-Store-Ausgabe: liest keine Daten anderer Apps.
+  CrohniqDock:
+    templates: [DockApp]
+  # Volle Ausgabe für den Direktvertrieb (Developer ID, GitHub Releases).
+  CrohniqDock Full:
+    templates: [DockApp]
+    dependencies:
+      - package: CrohniqModules
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) FULL_EDITION

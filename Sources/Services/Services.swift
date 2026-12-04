@@ -665,6 +665,14 @@ final class EventStore: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in self?.reloadEvents() }
     }
 
+    /// Re-reads the authorisation, e.g. after it was granted on the Freigaben page or in System Settings.
+    func refreshAuthorization() {
+        let events = EKEventStore.authorizationStatus(for: .event) == .fullAccess
+        let reminders = EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+        if events != eventsAuthorized { eventsAuthorized = events; reloadEvents() }
+        if reminders != remindersAuthorized { remindersAuthorized = reminders; reloadReminders() }
+    }
+
     func requestEvents() {
         store.requestFullAccessToEvents { [weak self] ok, _ in
             DispatchQueue.main.async { self?.eventsAuthorized = ok; self?.reloadEvents() }
@@ -750,6 +758,19 @@ struct ClipEntry: Codable, Identifiable, Equatable {
 
     var paths: [String] { value.split(separator: "\n").map(String.init) }
     var imageURL: URL { ClipboardHistory.folder.appendingPathComponent(id.uuidString + ".png") }
+
+    /// What a drag out of the clipboard list carries: the text, the first copied file, or the image as a PNG file.
+    var dragProvider: NSItemProvider {
+        switch kind {
+        case .text:
+            return NSItemProvider(object: value as NSString)
+        case .files:
+            guard let first = paths.first else { return NSItemProvider() }
+            return NSItemProvider(contentsOf: URL(fileURLWithPath: first)) ?? NSItemProvider()
+        case .image:
+            return NSItemProvider(contentsOf: imageURL) ?? NSItemProvider()
+        }
+    }
 
     /// One-line label for lists and the widget.
     var title: String {

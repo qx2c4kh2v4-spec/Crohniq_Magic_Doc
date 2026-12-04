@@ -8,7 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		031335DFD4CB8F3C03C71DA8 /* DockPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFF06EFA8605BD8E9798FB8 /* DockPanel.swift */; };
+		0771D15B145FF60E72C73EF7 /* LauncherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62522C331928E81EB498650C /* LauncherWidget.swift */; };
+		09A8CF5C8438D486968B6F4B /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BFBC845FC638B78B0DC11C0 /* Services.swift */; };
+		09BF67F05EB0642E630461D1 /* LicenceSecret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56266214C0FD6EAED59DB368 /* LicenceSecret.swift */; };
+		0A606A97CACCF62EB28B3BF6 /* ScreenshotEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D0E19AD1D057A3E158C2C /* ScreenshotEditor.swift */; };
+		0B9A5A83266F6F434C1A87D7 /* CrohniqModules in Frameworks */ = {isa = PBXBuildFile; productRef = EFC195F9034267CD33041220 /* CrohniqModules */; };
+		19DC2B55C23BB3ED3BFB9989 /* WeatherRadar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C35C8063FA42BC4822F3AAD /* WeatherRadar.swift */; };
 		1B042781338B4C89348FBD70 /* HoverLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F8597BAEDDB76DC5095BAF7 /* HoverLists.swift */; };
+		25AC55096A53AD2C67A9F148 /* ProductivityWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D561D557DA3EA7AE852261 /* ProductivityWidgets.swift */; };
+		25FF21E3125FB5FAE6D1F3FC /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04EAA6A8842A0D5943A23F1 /* WelcomeView.swift */; };
 		26A0D881C08A42AE53A8E0E4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0101C445872FFEDCB416F747 /* SettingsView.swift */; };
 		26B8313226EBC013D44E512B /* Edition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD3098FD896EE61B75E06DC /* Edition.swift */; };
 		28655A06431350E9DD06F7C5 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04EAA6A8842A0D5943A23F1 /* WelcomeView.swift */; };
@@ -17,31 +25,64 @@
 		31DBD80E6C9363B3712045DB /* UtilityWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2D1DB90C7B4EA53CDA64FA /* UtilityWidgets.swift */; };
 		332888E1FECF85568946A7E4 /* AppWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22578C4A33F285D38894C557 /* AppWidgets.swift */; };
 		351EDA166F14CB27B40469D3 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCFE524DA1E3DF7BA7BE2A4 /* Photos.swift */; };
+		372916E97DB294FB6DB3FC20 /* QuitAppsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E12ACE9678E89F3336BBA0E6 /* QuitAppsWidget.swift */; };
+		38055775008F30D16B22D954 /* Edition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD3098FD896EE61B75E06DC /* Edition.swift */; };
+		3A545A29CF037382FE0CF8AC /* HoverUnroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B08E70115B4613534F46521 /* HoverUnroll.swift */; };
 		3C94AF079E5912164D207AD8 /* QuitAppsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E12ACE9678E89F3336BBA0E6 /* QuitAppsWidget.swift */; };
+		3D5AB76F5299178082C6C738 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0101C445872FFEDCB416F747 /* SettingsView.swift */; };
+		3E36A973A485145D0298E5FA /* SystemWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC5C930CB6EE48C51ECEC53 /* SystemWidgets.swift */; };
+		404FD69E8204C302371C77B7 /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5759790375A84CCFE608B8 /* PermissionsView.swift */; };
 		4AA4A668EA32F5B12342E356 /* SystemWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CC5C930CB6EE48C51ECEC53 /* SystemWidgets.swift */; };
+		4B228BCAC9B36C354E6173B5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4D81D1BE6592FCA4BFCA95C5 /* Assets.xcassets */; };
 		51DC4AB16870A7857EC17049 /* BrowserHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E1F029BBC743CE2AFF03B1 /* BrowserHistory.swift */; };
+		527E61FD3368360EB33EF296 /* HoverLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F8597BAEDDB76DC5095BAF7 /* HoverLists.swift */; };
 		535229E62868CCC440F018D9 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45CE8E11D71391F582AA3351 /* App.swift */; };
+		5BB210D7ED4BAE157FB04ED9 /* Entitlement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEE23FEEAFBD101F3A2B3E5 /* Entitlement.swift */; };
+		5E314DE1227FEB71A34654EA /* AddPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F0DC0D1265BEDFE91B3E18 /* AddPanel.swift */; };
+		6069F07AA5A82B5084F13847 /* HelpSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA108D3373AFF7EC19AE4BE3 /* HelpSetupView.swift */; };
 		632BBD991D2A17E935AB94F1 /* Workspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB241B57081B43DC7BC7E6D0 /* Workspaces.swift */; };
+		65BC4E2D0E8C17614751081C /* QuickNotesExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C13C9168F408D64AADCDA68 /* QuickNotesExport.swift */; };
+		682176E33431E11219184ADB /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D1F231FAED3EB7583A5582 /* Gallery.swift */; };
+		68D9535CAF8A6CF5643DAEFE /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D31AEADF7C4B9B2BD46D23 /* UnlockView.swift */; };
 		6AB95582B843A188A6B882A9 /* QuickNotesExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C13C9168F408D64AADCDA68 /* QuickNotesExport.swift */; };
 		6DD0AFC90BAA9596D9BB58B6 /* HelpSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA108D3373AFF7EC19AE4BE3 /* HelpSetupView.swift */; };
 		73CD3AEFAD1BBE0897E0A39D /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5759790375A84CCFE608B8 /* PermissionsView.swift */; };
+		74F8C93A7186B7657733F802 /* SearchAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32529777FEFE89CF0A2F9B46 /* SearchAI.swift */; };
+		76E6AE3BAE35BDBE2DBA8DA2 /* Photos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCFE524DA1E3DF7BA7BE2A4 /* Photos.swift */; };
 		7C227B986DAA3D63EF621C7F /* DockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F9F378EC332D7CADF2497B /* DockView.swift */; };
 		7C6FD345A2A694CE3A67F4E9 /* WhatsAppChats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A978C5202EE0642DA2FA6033 /* WhatsAppChats.swift */; };
 		7D5BA7851386C20FE512AD6B /* UnlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D31AEADF7C4B9B2BD46D23 /* UnlockView.swift */; };
 		8187D90A6D495AA1CEF23EFE /* WeatherRadar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C35C8063FA42BC4822F3AAD /* WeatherRadar.swift */; };
+		83D321BBF96D9F3C731D73E5 /* PromoBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E379C9535CA5E4C5531114F /* PromoBubble.swift */; };
+		843A9322A88DD536BC007704 /* AppWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22578C4A33F285D38894C557 /* AppWidgets.swift */; };
+		85BB0B013252DD6DE050E65C /* BookmarksWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC041A333725545DE5CEBF20 /* BookmarksWidget.swift */; };
+		8649AD9FB7749CBCA76D0331 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6240DE39C96220752AB753 /* Model.swift */; };
 		886A518BB8BA861BD1BABC16 /* LicenceSecret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56266214C0FD6EAED59DB368 /* LicenceSecret.swift */; };
+		8B9CAFE40BD44A5D6A2D49FA /* DockMenuReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F7BE7E3BA5E8FCD7C2D264 /* DockMenuReader.swift */; };
+		8CE3B0A96B968D9A230E1118 /* Workspaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB241B57081B43DC7BC7E6D0 /* Workspaces.swift */; };
 		908F1AB7D3BB410BD0F681BF /* HoverUnroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B08E70115B4613534F46521 /* HoverUnroll.swift */; };
 		9C29501B5809C478CF64FC3E /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BFBC845FC638B78B0DC11C0 /* Services.swift */; };
+		A083C87470F0FC8F48085738 /* ScreenshotEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D0E19AD1D057A3E158C2C /* ScreenshotEditor.swift */; };
+		A2B0249C29352115518FCA29 /* NexusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A27DCA15116D6637EA85F06 /* NexusWidget.swift */; };
+		A699216B695EC5077AA1CB10 /* SignalChats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD55663150173AB09BDECAE /* SignalChats.swift */; };
 		AA48A04C45C2F7E6D498E547 /* ProductivityWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D561D557DA3EA7AE852261 /* ProductivityWidgets.swift */; };
+		B0E588E59F4BB5E7A1821913 /* DockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5F9F378EC332D7CADF2497B /* DockView.swift */; };
+		B519C8C338D422B5E4D5240C /* WhatsAppChats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A978C5202EE0642DA2FA6033 /* WhatsAppChats.swift */; };
 		B730ACB20AB4D5EF92EAE023 /* LauncherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62522C331928E81EB498650C /* LauncherWidget.swift */; };
+		BE87B56532F5C41A0D57BF62 /* DockGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416DAB1E5593AB271B73BB2C /* DockGuideView.swift */; };
 		C188C4831844B78B3F969EEA /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6240DE39C96220752AB753 /* Model.swift */; };
 		C2D5E51448CA7E413B6DA1E4 /* DockGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416DAB1E5593AB271B73BB2C /* DockGuideView.swift */; };
+		C53FE6DE835E03F23006E143 /* BrowserHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E1F029BBC743CE2AFF03B1 /* BrowserHistory.swift */; };
+		C79AD7F4C4716C11C0E64611 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45CE8E11D71391F582AA3351 /* App.swift */; };
 		D3B473FD47DA8B96514C9108 /* NexusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A27DCA15116D6637EA85F06 /* NexusWidget.swift */; };
 		D66A973CC0BD72D4EEA1548A /* SearchAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32529777FEFE89CF0A2F9B46 /* SearchAI.swift */; };
 		D8B8E71D467B5BBAAC7EB295 /* AddPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41F0DC0D1265BEDFE91B3E18 /* AddPanel.swift */; };
 		DE5282FF7C060C4C592363CD /* BookmarksWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC041A333725545DE5CEBF20 /* BookmarksWidget.swift */; };
+		DF256ADD4324284DE8CCC8D1 /* UtilityWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2D1DB90C7B4EA53CDA64FA /* UtilityWidgets.swift */; };
+		E3F885B62F9168B786A20EF3 /* FinderWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE9E558BE10E7BD854A366DD /* FinderWidget.swift */; };
 		EDCFE213F1758D43C744E554 /* Entitlement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEE23FEEAFBD101F3A2B3E5 /* Entitlement.swift */; };
 		F23DA0148421C951FEFA1C61 /* SignalChats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD55663150173AB09BDECAE /* SignalChats.swift */; };
+		F2C69118B9EF55A0F6EA5AB0 /* DockPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFF06EFA8605BD8E9798FB8 /* DockPanel.swift */; };
 		F2EFA2BC53BBAB333BF3067F /* FinderWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE9E558BE10E7BD854A366DD /* FinderWidget.swift */; };
 		F617FC6F2CB3408ACA6BD1B3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4D81D1BE6592FCA4BFCA95C5 /* Assets.xcassets */; };
 		F9FBA1B307391168980A93C7 /* PromoBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E379C9535CA5E4C5531114F /* PromoBubble.swift */; };
@@ -70,6 +111,7 @@
 		5C35C8063FA42BC4822F3AAD /* WeatherRadar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherRadar.swift; sourceTree = "<group>"; };
 		5DD55663150173AB09BDECAE /* SignalChats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalChats.swift; sourceTree = "<group>"; };
 		62522C331928E81EB498650C /* LauncherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherWidget.swift; sourceTree = "<group>"; };
+		6D24088DE340290589EF9E00 /* CrohniqDock Full.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CrohniqDock Full.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FD3098FD896EE61B75E06DC /* Edition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Edition.swift; sourceTree = "<group>"; };
 		7B2D1DB90C7B4EA53CDA64FA /* UtilityWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityWidgets.swift; sourceTree = "<group>"; };
 		8A6240DE39C96220752AB753 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
@@ -80,19 +122,41 @@
 		BB241B57081B43DC7BC7E6D0 /* Workspaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspaces.swift; sourceTree = "<group>"; };
 		BCCFE524DA1E3DF7BA7BE2A4 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
 		CAFF06EFA8605BD8E9798FB8 /* DockPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockPanel.swift; sourceTree = "<group>"; };
+		CE575BB4593FF666E0A6FB71 /* CrohniqModules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CrohniqModules; path = ../CrohniqModules; sourceTree = SOURCE_ROOT; };
 		DE9E558BE10E7BD854A366DD /* FinderWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderWidget.swift; sourceTree = "<group>"; };
 		E12ACE9678E89F3336BBA0E6 /* QuitAppsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitAppsWidget.swift; sourceTree = "<group>"; };
 		E1D561D557DA3EA7AE852261 /* ProductivityWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductivityWidgets.swift; sourceTree = "<group>"; };
 		EA108D3373AFF7EC19AE4BE3 /* HelpSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpSetupView.swift; sourceTree = "<group>"; };
 		F04EAA6A8842A0D5943A23F1 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		F34D0E19AD1D057A3E158C2C /* ScreenshotEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotEditor.swift; sourceTree = "<group>"; };
 		F9D1F231FAED3EB7583A5582 /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
 		FC041A333725545DE5CEBF20 /* BookmarksWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		0F971CF39027BCBE6CC9427F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B9A5A83266F6F434C1A87D7 /* CrohniqModules in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		1D5140E577DBECD495E328F5 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				CE575BB4593FF666E0A6FB71 /* CrohniqModules */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
 		2A752932199D6E82047EEFED /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				6D24088DE340290589EF9E00 /* CrohniqDock Full.app */,
 				9A70E9B71AD4A15705B1191F /* CrohniqDock.app */,
 			);
 			name = Products;
@@ -158,6 +222,7 @@
 		C038FF17C7D8F1B07138B0FA = {
 			isa = PBXGroup;
 			children = (
+				1D5140E577DBECD495E328F5 /* Packages */,
 				5CA16E0CC355EAC668E6F0DE /* Resources */,
 				BA83BB74F2D921EFF9169CC0 /* Sources */,
 				2A752932199D6E82047EEFED /* Products */,
@@ -175,6 +240,7 @@
 				3A27DCA15116D6637EA85F06 /* NexusWidget.swift */,
 				E1D561D557DA3EA7AE852261 /* ProductivityWidgets.swift */,
 				E12ACE9678E89F3336BBA0E6 /* QuitAppsWidget.swift */,
+				F34D0E19AD1D057A3E158C2C /* ScreenshotEditor.swift */,
 				32529777FEFE89CF0A2F9B46 /* SearchAI.swift */,
 				0CC5C930CB6EE48C51ECEC53 /* SystemWidgets.swift */,
 				7B2D1DB90C7B4EA53CDA64FA /* UtilityWidgets.swift */,
@@ -186,6 +252,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		61DF510491B6219CDB5CE74A /* CrohniqDock Full */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FCBA1F03C4952EB5C557C39 /* Build configuration list for PBXNativeTarget "CrohniqDock Full" */;
+			buildPhases = (
+				80D2F14F2DBF8A652C5ED8EE /* Sources */,
+				D85414A1AA9359AA42358D5D /* Resources */,
+				0F971CF39027BCBE6CC9427F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "CrohniqDock Full";
+			packageProductDependencies = (
+				EFC195F9034267CD33041220 /* CrohniqModules */,
+			);
+			productName = "CrohniqDock Full";
+			productReference = 6D24088DE340290589EF9E00 /* CrohniqDock Full.app */;
+			productType = "com.apple.product-type.application";
+		};
 		D92FAB0DBEF3B3094F761EC2 /* CrohniqDock */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A81138869713805922CC6BB1 /* Build configuration list for PBXNativeTarget "CrohniqDock" */;
@@ -213,6 +299,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					61DF510491B6219CDB5CE74A = {
+						DevelopmentTeam = FW84ZL64CN;
+						ProvisioningStyle = Automatic;
+					};
 					D92FAB0DBEF3B3094F761EC2 = {
 						DevelopmentTeam = FW84ZL64CN;
 						ProvisioningStyle = Automatic;
@@ -228,12 +318,16 @@
 			);
 			mainGroup = C038FF17C7D8F1B07138B0FA;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8894E182ED50A36EF8606D76 /* XCLocalSwiftPackageReference "../CrohniqModules" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2A752932199D6E82047EEFED /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				D92FAB0DBEF3B3094F761EC2 /* CrohniqDock */,
+				61DF510491B6219CDB5CE74A /* CrohniqDock Full */,
 			);
 		};
 /* End PBXProject section */
@@ -247,9 +341,62 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D85414A1AA9359AA42358D5D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B228BCAC9B36C354E6173B5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		80D2F14F2DBF8A652C5ED8EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E314DE1227FEB71A34654EA /* AddPanel.swift in Sources */,
+				C79AD7F4C4716C11C0E64611 /* App.swift in Sources */,
+				843A9322A88DD536BC007704 /* AppWidgets.swift in Sources */,
+				85BB0B013252DD6DE050E65C /* BookmarksWidget.swift in Sources */,
+				C53FE6DE835E03F23006E143 /* BrowserHistory.swift in Sources */,
+				BE87B56532F5C41A0D57BF62 /* DockGuideView.swift in Sources */,
+				8B9CAFE40BD44A5D6A2D49FA /* DockMenuReader.swift in Sources */,
+				F2C69118B9EF55A0F6EA5AB0 /* DockPanel.swift in Sources */,
+				B0E588E59F4BB5E7A1821913 /* DockView.swift in Sources */,
+				38055775008F30D16B22D954 /* Edition.swift in Sources */,
+				5BB210D7ED4BAE157FB04ED9 /* Entitlement.swift in Sources */,
+				E3F885B62F9168B786A20EF3 /* FinderWidget.swift in Sources */,
+				682176E33431E11219184ADB /* Gallery.swift in Sources */,
+				6069F07AA5A82B5084F13847 /* HelpSetupView.swift in Sources */,
+				527E61FD3368360EB33EF296 /* HoverLists.swift in Sources */,
+				3A545A29CF037382FE0CF8AC /* HoverUnroll.swift in Sources */,
+				0771D15B145FF60E72C73EF7 /* LauncherWidget.swift in Sources */,
+				09BF67F05EB0642E630461D1 /* LicenceSecret.swift in Sources */,
+				8649AD9FB7749CBCA76D0331 /* Model.swift in Sources */,
+				A2B0249C29352115518FCA29 /* NexusWidget.swift in Sources */,
+				404FD69E8204C302371C77B7 /* PermissionsView.swift in Sources */,
+				76E6AE3BAE35BDBE2DBA8DA2 /* Photos.swift in Sources */,
+				25AC55096A53AD2C67A9F148 /* ProductivityWidgets.swift in Sources */,
+				83D321BBF96D9F3C731D73E5 /* PromoBubble.swift in Sources */,
+				65BC4E2D0E8C17614751081C /* QuickNotesExport.swift in Sources */,
+				372916E97DB294FB6DB3FC20 /* QuitAppsWidget.swift in Sources */,
+				A083C87470F0FC8F48085738 /* ScreenshotEditor.swift in Sources */,
+				74F8C93A7186B7657733F802 /* SearchAI.swift in Sources */,
+				09A8CF5C8438D486968B6F4B /* Services.swift in Sources */,
+				3D5AB76F5299178082C6C738 /* SettingsView.swift in Sources */,
+				A699216B695EC5077AA1CB10 /* SignalChats.swift in Sources */,
+				3E36A973A485145D0298E5FA /* SystemWidgets.swift in Sources */,
+				68D9535CAF8A6CF5643DAEFE /* UnlockView.swift in Sources */,
+				DF256ADD4324284DE8CCC8D1 /* UtilityWidgets.swift in Sources */,
+				19DC2B55C23BB3ED3BFB9989 /* WeatherRadar.swift in Sources */,
+				25FF21E3125FB5FAE6D1F3FC /* WelcomeView.swift in Sources */,
+				B519C8C338D422B5E4D5240C /* WhatsAppChats.swift in Sources */,
+				8CE3B0A96B968D9A230E1118 /* Workspaces.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BEFCE0941990A4105F80DD9A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -280,6 +427,7 @@
 				F9FBA1B307391168980A93C7 /* PromoBubble.swift in Sources */,
 				6AB95582B843A188A6B882A9 /* QuickNotesExport.swift in Sources */,
 				3C94AF079E5912164D207AD8 /* QuitAppsWidget.swift in Sources */,
+				0A606A97CACCF62EB28B3BF6 /* ScreenshotEditor.swift in Sources */,
 				D66A973CC0BD72D4EEA1548A /* SearchAI.swift in Sources */,
 				9C29501B5809C478CF64FC3E /* Services.swift in Sources */,
 				26A0D881C08A42AE53A8E0E4 /* SettingsView.swift in Sources */,
@@ -297,6 +445,50 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		181DB417E9C210F854C18223 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CrohniqDock.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = crohniq.dock.ch;
+				PRODUCT_NAME = "Crohniq Dock";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FULL_EDITION";
+			};
+			name = Debug;
+		};
+		24180DF3441AF25871C6E252 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CrohniqDock.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = crohniq.dock.ch;
+				PRODUCT_NAME = "Crohniq Dock";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FULL_EDITION";
+			};
+			name = Release;
+		};
 		2BA780B90851F567FB4CA35F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -484,6 +676,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		5FCBA1F03C4952EB5C557C39 /* Build configuration list for PBXNativeTarget "CrohniqDock Full" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				181DB417E9C210F854C18223 /* Debug */,
+				24180DF3441AF25871C6E252 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		A81138869713805922CC6BB1 /* Build configuration list for PBXNativeTarget "CrohniqDock" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -494,6 +695,20 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8894E182ED50A36EF8606D76 /* XCLocalSwiftPackageReference "../CrohniqModules" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../CrohniqModules;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		EFC195F9034267CD33041220 /* CrohniqModules */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CrohniqModules;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 7C832598F31AFAB1745C55A2 /* Project object */;
 }

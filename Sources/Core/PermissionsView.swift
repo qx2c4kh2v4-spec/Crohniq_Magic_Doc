@@ -176,6 +176,7 @@ final class PermissionCenter: ObservableObject {
         }
         s[.calendar] = EKEventStore.authorizationStatus(for: .event) == .fullAccess ? .granted : .missing
         s[.reminders] = EKEventStore.authorizationStatus(for: .reminder) == .fullAccess ? .granted : .missing
+        EventStore.shared.refreshAuthorization()
         s[.contacts] = CNContactStore.authorizationStatus(for: .contacts) == .authorized ? .granted : .missing
         let photos = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         s[.photos] = photos == .authorized || photos == .limited ? .granted : .missing

@@ -210,6 +210,8 @@ struct ClipboardWidget: View {
                         .frame(width: 36 * s, height: 36 * s)
                         .clipShape(RoundedRectangle(cornerRadius: 6 * s, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 6 * s, style: .continuous).strokeBorder(.white.opacity(0.3), lineWidth: 0.75))
+                        .onDrag { latest.dragProvider }
+                        .help("In eine andere App ziehen")
                 } else {
                     Image(systemName: "doc.on.clipboard").font(.system(size: 20 * s))
                 }
@@ -259,7 +261,7 @@ struct ClipboardHoverList: View {
                     .font(.callout).foregroundStyle(Theme.secondary)
                     .padding(.horizontal, 12)
             } else {
-                Text("ZULETZT KOPIERT · KLICK KOPIERT ERNEUT").font(.caption.weight(.bold)).foregroundStyle(Theme.secondary)
+                Text("ZULETZT KOPIERT · KLICK KOPIERT · ZIEHEN FÜGT EIN").font(.caption.weight(.bold)).foregroundStyle(Theme.secondary)
                     .padding(.horizontal, 12)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
@@ -313,10 +315,12 @@ private struct ClipboardRow: View {
         .background(RoundedRectangle(cornerRadius: 6).fill(Theme.fg.opacity(hover ? 0.1 : 0)))
         .contentShape(Rectangle())
         .onHover { hover = $0 }
+        .onDrag { entry.dragProvider }
         .onTapGesture {
             ClipboardHistory.shared.copy(entry)
             HoverPanel.shared.close()
         }
+        .help("Klick kopiert erneut · in eine andere App ziehen")
     }
 }
 
@@ -476,6 +480,7 @@ struct ScreenshotWidget: View {
     let w: WidgetInstance
     @Environment(\.dockScale) private var s
     @ObservedObject private var recording = ScreenRecordingController.shared
+    @ObservedObject private var shots = ScreenshotCapture.shared
     @State private var snapshots: [URL] = []
     @State private var recordings: [URL] = []
     @State private var showingHistory = false
@@ -485,7 +490,7 @@ struct ScreenshotWidget: View {
             HStack(spacing: (w.size == 1 ? 8 : 4) * s) {
                 if w.size > 1 {
                     Button { showingHistory = true } label: {
-                        if let latest = snapshots.first, let image = NSImage(contentsOf: latest) {
+                        if let latest = shots.recent.first ?? snapshots.first, let image = NSImage(contentsOf: latest) {
                             Image(nsImage: image)
                                 .resizable()
                                 .aspectRatio(contentMode: .fill)
@@ -557,14 +562,20 @@ struct ScreenshotWidget: View {
                         .frame(width: 300)
                     }
                 }
-                CircleButton(symbol: "rectangle.dashed", size: w.size == 1 ? 36 : 24,
-                             fill: Color.blue.opacity(0.25), tint: .blue) { capture(["-i"]) }
-                    .help("Bereich (⇧ = in Zwischenablage)")
-                if w.size >= 2 {
-                    CircleButton(symbol: "macwindow", size: 24, fill: Color.green.opacity(0.22), tint: .green) { capture(["-iW"]) }
-                        .help("Fenster")
-                    CircleButton(symbol: "display", size: 24, fill: Color.purple.opacity(0.25), tint: .purple) { capture([]) }
-                        .help("Ganzer Bildschirm")
+                if let left = shots.countdown {
+                    CircleButton(symbol: "\(min(left, 50)).circle.fill", size: w.size == 1 ? 36 : 24,
+                                 fill: Color.orange.opacity(0.3), tint: .orange) { shots.cancel() }
+                        .help("Auslösen in \(left) s – klicken zum Abbrechen")
+                } else {
+                    CircleButton(symbol: "rectangle.dashed", size: w.size == 1 ? 36 : 24,
+                                 fill: Color.blue.opacity(0.25), tint: .blue) { shots.start(.area) }
+                        .help("Bereich – landet sofort in der Zwischenablage")
+                    if w.size >= 2 {
+                        CircleButton(symbol: "macwindow", size: 24, fill: Color.green.opacity(0.22), tint: .green) { shots.start(.window) }
+                            .help("Fenster")
+                        CircleButton(symbol: "display", size: 24, fill: Color.purple.opacity(0.25), tint: .purple) { shots.start(.screen) }
+                            .help("Ganzer Bildschirm")
+                    }
                 }
                 if w.size >= 3 {
                     CircleButton(
@@ -598,18 +609,6 @@ struct ScreenshotWidget: View {
             refreshSnapshots()
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(5))
-                refreshSnapshots()
-            }
-        }
-    }
-
-    private func capture(_ args: [String]) {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "yyyy-MM-dd 'um' HH.mm.ss"
-        let path = NSHomeDirectory() + "/Desktop/Bildschirmfoto \(fmt.string(from: Date())).png"
-        let clipboard = NSEvent.modifierFlags.contains(.shift)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            Shell.runAsync("/usr/sbin/screencapture", args + (clipboard ? ["-c"] : [path])) { _ in
                 refreshSnapshots()
             }
         }
