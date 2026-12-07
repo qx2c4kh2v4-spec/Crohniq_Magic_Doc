@@ -276,13 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func toggleLogin() {
-        do {
-            if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
-            else { try SMAppService.mainApp.register() }
-        } catch {
-            let alert = NSAlert(error: error)
-            alert.runModal()
-        }
+        LoginItem.set(!LoginItem.isEnabled)
     }
 
     @objc func openSettingsAction() { openSettings() }

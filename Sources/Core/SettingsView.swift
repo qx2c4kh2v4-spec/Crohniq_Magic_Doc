@@ -101,6 +101,36 @@ struct SettingsView: View {
 
 // MARK: - General
 
+/// Registers/unregisters the app as login item and reports failures instead of swallowing them.
+enum LoginItem {
+    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+
+    /// Returns the resulting state (true = starts at login).
+    @discardableResult
+    static func set(_ on: Bool) -> Bool {
+        let service = SMAppService.mainApp
+        do {
+            if on { try service.register() } else { try service.unregister() }
+        } catch {
+            NSLog("LoginItem: \(on ? "register" : "unregister") failed: \(error) (status \(service.status.rawValue))")
+            if service.status != .requiresApproval {
+                NSApp.activate(ignoringOtherApps: true)
+                NSAlert(error: error).runModal()
+            }
+        }
+        if on && service.status == .requiresApproval {
+            NSApp.activate(ignoringOtherApps: true)
+            let alert = NSAlert()
+            alert.messageText = "Bitte in den Systemeinstellungen erlauben"
+            alert.informativeText = "macOS verlangt, dass du Crohniq Dock unter „Allgemein › Anmeldeobjekte“ einschaltest."
+            alert.addButton(withTitle: "Systemeinstellungen öffnen")
+            alert.addButton(withTitle: "Später")
+            if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
+        }
+        return isEnabled
+    }
+}
+
 struct GeneralSettings: View {
     @ObservedObject private var store = DockStore.shared
     @ObservedObject private var languageSettings = AppLanguageSettings.shared
@@ -201,10 +231,9 @@ struct GeneralSettings: View {
                        isOn: Binding(get: { store.settings.readDockMenus ?? true }, set: { store.settings.readDockMenus = $0 }))
                 Text("Liest das Rechtsklick-Menü des macOS-Docks über die Bedienungshilfen. Es blitzt dabei kurz am macOS-Dock auf.")
                     .font(.caption).foregroundStyle(.secondary)
-                Toggle("Bei Anmeldung starten", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, on in
-                        try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                    }
+                Toggle("Bei Anmeldung starten", isOn: Binding(
+                    get: { launchAtLogin },
+                    set: { launchAtLogin = LoginItem.set($0) }))
                 Text("Widgets ordnest du direkt in der Leiste per Drag & Drop. Ein Rechtsklick auf ein Widget ändert die Grösse (Mini bis Max).")
                     .font(.caption).foregroundStyle(.secondary)
             }
