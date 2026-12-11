@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             exit(0)
         }
         _ = LocationService.shared
-        _ = LocationService.shared
+        LoginItem.restoreIfWanted()
         ClipboardHistory.shared.start()
         ShortcutsScheduler.shared.start()
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }

@@ -774,6 +774,7 @@ struct TileContainer: View {
         case .finder: return AnyView(FinderHoverList(w: instance))
         case .clipboard: return AnyView(ClipboardHoverList())
         case .screenshots: return AnyView(ScreenshotHoverList())
+        case .trash: return AnyView(TrashHoverList())
         default: return nil
         }
     }

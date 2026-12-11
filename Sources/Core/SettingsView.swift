@@ -105,13 +105,36 @@ struct SettingsView: View {
 enum LoginItem {
     static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
 
+    /// What the user chose, kept separately from the system state: macOS drops the registration
+    /// when the bundle is replaced or another copy with the same ID (e.g. a debug build) unregisters.
+    private static let wantedKey = "launchAtLoginWanted"
+
+    /// Called at launch: re-registers if the user wanted autostart but macOS lost the entry.
+    static func restoreIfWanted() {
+        let service = SMAppService.mainApp
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: wantedKey) == nil, service.status == .enabled {
+            defaults.set(true, forKey: wantedKey)  // adopt an existing registration
+        }
+        diagLog("CrohniqDiag login wanted=%d status=%d path=%@", defaults.bool(forKey: wantedKey) ? 1 : 0,
+                service.status.rawValue, Bundle.main.bundlePath)
+        // Only an installed copy may re-register: a build from DerivedData or build/ would take the entry over.
+        let installed = Bundle.main.bundleURL.deletingLastPathComponent().lastPathComponent == "Applications"
+        guard installed, defaults.bool(forKey: wantedKey),
+              service.status != .enabled, service.status != .requiresApproval else { return }
+        do { try service.register() } catch { diagLog("CrohniqDiag login re-register failed: %@", "\(error)") }
+        diagLog("CrohniqDiag login re-register status=%d", service.status.rawValue)
+    }
+
     /// Returns the resulting state (true = starts at login).
     @discardableResult
     static func set(_ on: Bool) -> Bool {
         let service = SMAppService.mainApp
+        UserDefaults.standard.set(on, forKey: wantedKey)
         do {
             if on { try service.register() } else { try service.unregister() }
         } catch {
+            diagLog("CrohniqDiag login %@ failed: %@ (status %d)", on ? "register" : "unregister", "\(error)", service.status.rawValue)
             NSLog("LoginItem: \(on ? "register" : "unregister") failed: \(error) (status \(service.status.rawValue))")
             if service.status != .requiresApproval {
                 NSApp.activate(ignoringOtherApps: true)
@@ -127,6 +150,7 @@ enum LoginItem {
             alert.addButton(withTitle: "Später")
             if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
         }
+        diagLog("CrohniqDiag login set=%d status=%d", on ? 1 : 0, service.status.rawValue)
         return isEnabled
     }
 }

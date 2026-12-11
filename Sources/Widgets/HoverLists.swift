@@ -1,6 +1,7 @@
 import Contacts
 import EventKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct FolderHoverList: View {
     let folder: String
@@ -1756,5 +1757,127 @@ extension WhatsAppChat {
     /// The messenger's own colour: WhatsApp green, Signal blue.
     var tint: Color {
         messenger == .signal ? Color(red: 0.23, green: 0.46, blue: 0.94) : Color(red: 0.15, green: 0.73, blue: 0.4)
+    }
+}
+
+// MARK: - Trash
+
+struct TrashHoverList: View {
+    private struct Entry: Identifiable {
+        let name: String
+        let url: URL?
+        let date: Date?
+        var id: String { url?.path ?? name }
+    }
+
+    @State private var entries: [Entry] = []
+    @State private var loading = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: entries.isEmpty ? "trash" : "trash.fill").foregroundStyle(Color.accentColor)
+                Text("Papierkorb").font(.headline)
+                if !entries.isEmpty {
+                    Text("\(entries.count)").font(.caption).foregroundStyle(Theme.secondary)
+                }
+                Spacer(minLength: 0)
+                Button(role: .destructive) {
+                    emptyAll()
+                } label: {
+                    Label("Alles löschen", systemImage: "trash.slash")
+                }
+                .controlSize(.small)
+                .disabled(entries.isEmpty)
+                .help("Papierkorb endgültig entleeren")
+                Button {
+                    Script.run("tell application \"Finder\" to open trash") { _ in }
+                    Script.run("tell application \"Finder\" to activate") { _ in }
+                    HoverPanel.shared.close()
+                } label: {
+                    Image(systemName: "arrow.up.forward")
+                }
+                .buttonStyle(.plain)
+                .help("Papierkorb im Finder öffnen")
+            }
+            .padding(.horizontal, 12)
+
+            if loading {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+            } else if entries.isEmpty {
+                Text("Der Papierkorb ist leer.").font(.caption).foregroundStyle(Theme.secondary)
+                    .padding(.horizontal, 12)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(entries) { entry in
+                            Button {
+                                reveal(entry)
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(nsImage: icon(entry)).resizable().frame(width: 20, height: 20)
+                                    Text(entry.name).lineLimit(1).truncationMode(.middle)
+                                    Spacer(minLength: 0)
+                                    if let date = entry.date {
+                                        Text(date, format: .relative(presentation: .named))
+                                            .font(.caption2).foregroundStyle(Theme.secondary).lineLimit(1)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .help("Im Finder zeigen")
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                }
+                .hoverListScroll(maxHeight: 280)
+            }
+        }
+        .padding(.vertical, 8)
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            if let urls = Trash.localItems() {
+                let list = urls.map { url -> Entry in
+                    let values = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey, .contentModificationDateKey])
+                    return Entry(name: url.lastPathComponent, url: url,
+                                 date: values?.addedToDirectoryDate ?? values?.contentModificationDate)
+                }
+                .sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+                DispatchQueue.main.async { entries = list; loading = false }
+            } else {
+                // ~/.Trash is unreadable without Full Disk Access: ask Finder for the names instead.
+                Trash.finderNames { names in
+                    entries = (names ?? []).map { Entry(name: $0, url: nil, date: nil) }
+                    loading = false
+                }
+            }
+        }
+    }
+
+    private func icon(_ entry: Entry) -> NSImage {
+        if let url = entry.url { return fileIcon(url.path) }
+        let ext = (entry.name as NSString).pathExtension
+        if !ext.isEmpty, let type = UTType(filenameExtension: ext) { return NSWorkspace.shared.icon(for: type) }
+        return NSWorkspace.shared.icon(for: .item)
+    }
+
+    private func reveal(_ entry: Entry) {
+        HoverPanel.shared.close()
+        if let url = entry.url {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            Script.run("tell application \"Finder\" to open trash") { _ in }
+            Script.run("tell application \"Finder\" to activate") { _ in }
+        }
+    }
+
+    private func emptyAll() {
+        let count = entries.count
+        HoverPanel.shared.close()
+        Trash.emptyAfterConfirming(count: count) {}
     }
 }

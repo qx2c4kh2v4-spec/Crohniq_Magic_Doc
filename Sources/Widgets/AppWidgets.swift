@@ -556,25 +556,55 @@ struct TrashWidget: View {
                 Script.run("tell application \"Finder\" to open trash") { _ in }
             }
             Button("Papierkorb entleeren …") {
-                let alert = NSAlert()
-                alert.messageText = "Papierkorb endgültig entleeren?"
-                alert.informativeText = "\(trashCount) Objekte werden unwiderruflich gelöscht."
-                alert.addButton(withTitle: "Entleeren")
-                alert.addButton(withTitle: "Abbrechen")
-                alert.buttons.first?.hasDestructiveAction = true
-                NSApp.activate(ignoringOtherApps: true)
-                guard alert.runModal() == .alertFirstButtonReturn else { return }
-                Script.run("tell application \"Finder\" to empty trash") { _ in refreshCount() }
+                Trash.emptyAfterConfirming(count: trashCount) { refreshCount() }
             }
             .disabled(trashCount == 0)
         }
     }
 
     private func refreshCount() {
-        let trash = NSHomeDirectory() + "/.Trash"
-        let items = (try? FileManager.default.contentsOfDirectory(atPath: trash)) ?? []
-        let count = items.filter { $0 != ".DS_Store" }.count
+        let count = Trash.localItems()?.count ?? 0
         if count != trashCount { trashCount = count }
+    }
+}
+
+/// The user's trash: listing its items and emptying it through Finder.
+enum Trash {
+    static var url: URL { URL(fileURLWithPath: NSHomeDirectory() + "/.Trash", isDirectory: true) }
+
+    /// Items directly in ~/.Trash, or nil when the folder cannot be read (no Full Disk Access).
+    static func localItems() -> [URL]? {
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: url, includingPropertiesForKeys: [.contentModificationDateKey, .addedToDirectoryDateKey],
+            options: [.skipsHiddenFiles]) else { return nil }
+        return urls
+    }
+
+    /// Names of the items Finder shows in the trash (all volumes); used when ~/.Trash is not readable.
+    static func finderNames(completion: @escaping ([String]?) -> Void) {
+        Script.run("tell application \"Finder\" to get name of every item of trash") { result in
+            guard let result else { return completion(nil) }
+            if result.numberOfItems == 0 {
+                let single = result.stringValue
+                return completion(single.map { $0.isEmpty ? [] : [$0] } ?? [])
+            }
+            completion((1...result.numberOfItems).compactMap { result.atIndex($0)?.stringValue })
+        }
+    }
+
+    /// Asks first, then empties the trash for good.
+    static func emptyAfterConfirming(count: Int, completion: @escaping () -> Void) {
+        let alert = NSAlert()
+        alert.messageText = "Papierkorb endgültig entleeren?"
+        alert.informativeText = count == 1
+            ? "1 Objekt wird unwiderruflich gelöscht."
+            : "\(count) Objekte werden unwiderruflich gelöscht."
+        alert.addButton(withTitle: "Entleeren")
+        alert.addButton(withTitle: "Abbrechen")
+        alert.buttons.first?.hasDestructiveAction = true
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        Script.run("tell application \"Finder\" to empty trash") { _ in completion() }
     }
 }
 

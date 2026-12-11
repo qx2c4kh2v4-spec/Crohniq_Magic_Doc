@@ -54,8 +54,54 @@ enum AppLauncher {
 
     private static let xcodeProjectExtensions: Set<String> = ["xcodeproj", "xcworkspace", "playground"]
 
+    /// VS Code and its forks (Electron, one process per user): opening the app again only
+    /// brings the running instance forward; a new window has to be asked for with `--new-window`.
+    private static let vsCodeFamily: Set<String> = [
+        "com.microsoft.vscode", "com.microsoft.vscodeinsiders", "com.vscodium", "com.vscodium.codium",
+        "com.todesktop.230313mzl4w4u92", "com.exafunction.windsurf",
+    ]
+
+    static func isVSCodeLike(_ app: String) -> Bool {
+        guard let id = Bundle(path: app)?.bundleIdentifier?.lowercased() else { return false }
+        return vsCodeFamily.contains(id)
+    }
+
+    /// Opens a fresh VS Code window (with the given files, if any) even when VS Code already runs.
+    private static func openVSCodeWindow(app: String, files: [URL]) {
+        let appURL = URL(fileURLWithPath: app)
+        let args = ["--new-window"] + files.map(\.path)
+        // The bundled command-line tool forwards to the running instance reliably.
+        let bin = appURL.appendingPathComponent("Contents/Resources/app/bin")
+        if let cli = (try? FileManager.default.contentsOfDirectory(atPath: bin.path))?
+            .filter({ ["code", "code-insiders", "codium", "cursor", "windsurf"].contains($0) })
+            .map({ bin.appendingPathComponent($0) })
+            .first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) {
+            let task = Process()
+            task.executableURL = cli
+            task.arguments = args
+            task.standardOutput = FileHandle.nullDevice
+            task.standardError = FileHandle.nullDevice
+            do {
+                try task.run()
+                NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
+                return
+            } catch {}
+        }
+        // Fallback: a second app process hands its arguments to the running one and quits.
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.activates = true
+        cfg.createsNewApplicationInstance = true
+        cfg.arguments = args
+        NSWorkspace.shared.openApplication(at: appURL, configuration: cfg)
+    }
+
     static func open(app: String, files: [String] = [], newInstance: Bool = false) {
         let appURL = URL(fileURLWithPath: app)
+        if isVSCodeLike(app), files.isEmpty,
+           newInstance || Bundle(path: app)?.bundleIdentifier.map({ Script.isRunning($0) }) == true {
+            openVSCodeWindow(app: app, files: [])
+            return
+        }
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.activates = true
         cfg.createsNewApplicationInstance = newInstance
